@@ -4,25 +4,17 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Keep in sync with non-adaptive ic_launcher.xml -->
+    <!-- Knox's Terminal K logo by XENO Technology -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,38
-                          h6
-                          l12,16
-                          l-12,16
-                          h-6
-                          l12,-16
-                          "
-        />
-
+        android:fillColor="#F5F5F7"
+        android:pathData="M32,26 h9 v44 h-9 z" />
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M56,66
-                          h18
-                          v4
-                          h-18
-                          "
-        />
-
+        android:fillColor="#E1062C"
+        android:pathData="M41,46 L64,26 L76,26 L50,46 z" />
+    <path
+        android:fillColor="#FF1E3C"
+        android:pathData="M50,48 L80,70 L66,70 L41,52 z" />
+    <path
+        android:fillColor="#F5F5F7"
+        android:pathData="M56,78 h22 v5 h-22 z" />
 </vector>

@@ -1,3 +1,25 @@
+# Knox's Terminal
+
+**Knox's Terminal by XENO Technology** — a fork of the open-source
+[Termux](https://github.com/termux/termux-app) Android terminal app with the
+Knox name, Knox K logo and a black/graphite + crimson UI (branded session
+drawer header, themed extra-keys toolbar and dialogs).
+
+- Upstream: `termux/termux-app`, forked with full history.
+- Licence: GPLv3 only, same as upstream — see `LICENSE.md`. All upstream
+  copyright and licence notices are kept.
+- The internal package name stays `com.termux` on purpose: the bootstrap
+  packages have the `$PREFIX` path hardcoded for that package, so renaming
+  the package would break the Linux environment. Only the display name,
+  logo and UI are Knox-branded.
+- Because the package name and shared user id are unchanged, this build
+  cannot be installed alongside the original Termux app signed with a
+  different key; uninstall the original first, and only use plugins signed
+  with the same key as this build.
+- Code only for now: no APK release is published from this fork yet.
+
+---
+
 # Termux application
 
 [![Build status](https://github.com/termux/termux-app/workflows/Build/badge.svg)](https://github.com/termux/termux-app/actions)
