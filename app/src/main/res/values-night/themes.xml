@@ -30,13 +30,13 @@
 
         <!-- Left drawer. -->
         <item name="buttonBarButtonStyle">@style/TermuxActivity.Drawer.ButtonBarStyle.Dark</item>
-        <item name="termuxActivityDrawerBackground">@color/knox_graphite</item>
+        <item name="termuxActivityDrawerBackground">@color/knox_black</item>
         <item name="termuxActivityDrawerImageTint">@color/knox_crimson_bright</item>
 
         <!-- Extra keys colors. -->
-        <item name="extraKeysButtonTextColor">@color/white</item>
+        <item name="extraKeysButtonTextColor">@color/knox_neon</item>
         <item name="extraKeysButtonActiveTextColor">@color/knox_crimson_bright</item>
-        <item name="extraKeysButtonBackgroundColor">@color/knox_graphite</item>
+        <item name="extraKeysButtonBackgroundColor">@color/knox_black</item>
         <item name="extraKeysButtonActiveBackgroundColor">@color/knox_red_dark</item>
     </style>
 

@@ -7,11 +7,13 @@
     </style>
 
     <style name="TermuxActivity.Drawer.ButtonBarStyle.Light" parent="@style/Widget.MaterialComponents.Button.TextButton">
-        <item name="android:textColor">@color/knox_crimson_bright</item>
+        <item name="android:textColor">@color/knox_neon</item>
+        <item name="android:fontFamily">monospace</item>
     </style>
 
     <style name="TermuxActivity.Drawer.ButtonBarStyle.Dark" parent="@style/Widget.MaterialComponents.Button.TextButton">
-        <item name="android:textColor">@color/knox_crimson_bright</item>
+        <item name="android:textColor">@color/knox_neon</item>
+        <item name="android:fontFamily">monospace</item>
     </style>
 
 </resources>

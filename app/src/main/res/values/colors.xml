@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Knox's Terminal brand colors by XENO Technology -->
-    <color name="knox_black">#050507</color>
-    <color name="knox_graphite">#111116</color>
-    <color name="knox_panel">#17171F</color>
+    <color name="knox_black">#020604</color>
+    <color name="knox_graphite">#04120A</color>
+    <color name="knox_panel">#071A0F</color>
     <color name="knox_crimson">#E1062C</color>
     <color name="knox_crimson_bright">#FF1E3C</color>
     <color name="knox_red_dark">#4A000E</color>
     <color name="knox_text">#F5F5F7</color>
     <color name="knox_muted">#9A9AA5</color>
+    <color name="knox_neon">#00FF82</color>
+    <color name="knox_neon_dim">#00B35C</color>
+    <color name="knox_matrix">#9FE8BB</color>
 </resources>
