@@ -1,6 +1,7 @@
 package com.termux.app;
 
 import android.annotation.SuppressLint;
+import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
@@ -10,7 +11,11 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.net.Uri;
+import android.os.BatteryManager;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.StatFs;
 import android.os.IBinder;
 import android.view.ContextMenu;
 import android.view.ContextMenu.ContextMenuInfo;
@@ -24,6 +29,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.termux.R;
@@ -65,7 +71,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.viewpager.widget.ViewPager;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Date;
+import java.util.Locale;
 
 /**
  * A terminal emulator activity.
@@ -174,6 +186,9 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     private int mNavBarHeight;
 
     private float mTerminalToolbarDefaultHeight;
+    private final Handler mHudHandler = new Handler(Looper.getMainLooper());
+    private Runnable mHudRunnable;
+    private static boolean sKnoxAutoSetupSent;
 
 
     private static final int CONTEXT_MENU_SELECT_URL_ID = 0;
@@ -250,6 +265,8 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         setNewSessionButtonView();
 
         setToggleKeyboardView();
+
+        setKnoxHudView();
 
         registerForContextMenu(mTerminalView);
 
@@ -350,6 +367,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
         Logger.logDebug(LOG_TAG, "onDestroy");
 
+        if (mHudRunnable != null) mHudHandler.removeCallbacks(mHudRunnable);
         if (mIsInvalidState) return;
 
         if (mTermuxService != null) {
@@ -404,6 +422,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
                             launchFailsafe = intent.getExtras().getBoolean(TERMUX_ACTIVITY.EXTRA_FAILSAFE_SESSION, false);
                         }
                         mTermuxTerminalSessionActivityClient.addNewSession(launchFailsafe, null);
+                        if (!launchFailsafe) scheduleKnoxAutoSetup(false);
                     } catch (WindowManager.BadTokenException e) {
                         // Activity finished - ignore.
                     }
@@ -562,6 +581,113 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     }
 
 
+
+
+    private void setKnoxHudView() {
+        View sessionTab = findViewById(R.id.hud_tab_session);
+        if (sessionTab != null) sessionTab.setOnClickListener(v -> getDrawer().openDrawer(Gravity.LEFT));
+        View filesTab = findViewById(R.id.hud_tab_files);
+        if (filesTab != null) filesTab.setOnClickListener(v -> sendToCurrentSession("ls -la\n"));
+        View netTab = findViewById(R.id.hud_tab_net);
+        if (netTab != null) netTab.setOnClickListener(v -> sendToCurrentSession("curl -I https://example.com\n"));
+        View systemTab = findViewById(R.id.hud_tab_system);
+        if (systemTab != null) systemTab.setOnClickListener(v -> getDrawer().openDrawer(Gravity.LEFT));
+        View setupButton = findViewById(R.id.knox_setup_button);
+        if (setupButton != null) setupButton.setOnClickListener(v -> {
+            getDrawer().closeDrawers();
+            if (mTermuxTerminalSessionActivityClient != null) {
+                mTermuxTerminalSessionActivityClient.addNewSession(false, "Knox Setup");
+                scheduleKnoxAutoSetup(true);
+            }
+        });
+        mHudRunnable = new Runnable() {
+            @Override public void run() {
+                updateKnoxHud();
+                mHudHandler.postDelayed(this, 2000);
+            }
+        };
+        mHudHandler.post(mHudRunnable);
+    }
+
+    private void setHudText(int id, String text) {
+        TextView view = findViewById(id);
+        if (view != null) view.setText(text);
+    }
+
+    private void updateKnoxHud() {
+        setHudText(R.id.hud_clock, new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
+        try {
+            Intent battery = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (battery != null) {
+                int level = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                int scale = battery.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+                if (level >= 0 && scale > 0) setHudText(R.id.hud_battery, Math.round(level * 100f / scale) + "%");
+            }
+            ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+            ((ActivityManager) getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(memory);
+            if (memory.totalMem > 0)
+                setHudText(R.id.hud_ram, Math.round(memory.availMem * 100f / memory.totalMem) + "%");
+            StatFs stat = new StatFs(getFilesDir().getAbsolutePath());
+            setHudText(R.id.hud_storage, String.format(Locale.US, "%.1f GB", stat.getAvailableBytes() / 1073741824.0));
+        } catch (Exception ignored) {
+        }
+        boolean toolsReady = new File(TermuxConstants.TERMUX_HOME_DIR_PATH, ".knox-setup-done").exists();
+        setHudText(R.id.hud_tools, toolsReady ? "READY" : "SETUP");
+        setHudText(R.id.hud_status, toolsReady ? "READY" : "AUTO SETUP");
+    }
+
+    private void sendToCurrentSession(String text) {
+        TerminalSession session = getCurrentSession();
+        if (session != null) {
+            byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+            session.write(bytes, 0, bytes.length);
+        }
+    }
+
+    /** First-open auto setup: installs Python + common Linux tools once, with visible log.
+     *  Marker file is written only on success, so an interrupted run retries next launch. */
+    private void scheduleKnoxAutoSetup(boolean force) {
+        File marker = new File(TermuxConstants.TERMUX_HOME_DIR_PATH, ".knox-setup-done");
+        if (!force && (marker.exists() || sKnoxAutoSetupSent)) return;
+        sKnoxAutoSetupSent = true;
+        try {
+            File home = new File(TermuxConstants.TERMUX_HOME_DIR_PATH);
+            if (!home.exists()) home.mkdirs();
+            File script = new File(home, ".knox-auto-setup.sh");
+            try (FileWriter writer = new FileWriter(script)) {
+                writer.write(KNOX_AUTO_SETUP_SCRIPT);
+            }
+        } catch (Exception e) {
+            Logger.logStackTraceWithMessage(LOG_TAG, "Knox auto setup script write failed", e);
+            return;
+        }
+        mHudHandler.postDelayed(() -> sendToCurrentSession("bash ~/.knox-auto-setup.sh\n"), 1500);
+    }
+
+    private static final String KNOX_AUTO_SETUP_SCRIPT =
+        "#!/data/data/com.termux/files/usr/bin/bash\n" +
+        "exec > >(tee -a ~/.knox-setup.log) 2>&1\n" +
+        "echo ''\n" +
+        "echo '========================================'\n" +
+        "echo \"  KNOX'S TERMINAL - AUTO LINUX SETUP\"\n" +
+        "echo '  Python + common tools installing...'\n" +
+        "echo '  Internet lagbe. Majhkhane bondho hole'\n" +
+        "echo '  next open-e abar auto try hobe.'\n" +
+        "echo '========================================'\n" +
+        "if [ -f ~/.knox-setup-done ]; then echo '[KNOX] Tools already ready.'; python --version; exit 0; fi\n" +
+        "echo '[1/4] Package list update...'\n" +
+        "pkg update -y || { echo '[KNOX] Update failed. Internet check kore app abar open koro.'; exit 1; }\n" +
+        "echo '[2/4] Python + tools install... (kichu minute lagte pare)'\n" +
+        "pkg install -y python git curl wget nano vim openssh nodejs-lts zip unzip tar gzip jq htop proot || { echo '[KNOX] Install failed. App abar open korle retry hobe.'; exit 1; }\n" +
+        "echo '[3/4] Python pip setup...'\n" +
+        "python -m ensurepip --upgrade || true\n" +
+        "python -m pip install --upgrade pip setuptools wheel || echo '[KNOX] pip upgrade skip (core tools ok)'\n" +
+        "echo '[4/4] Verify...'\n" +
+        "python --version && git --version && node --version || { echo '[KNOX] Verify failed, retry hobe.'; exit 1; }\n" +
+        "touch ~/.knox-setup-done\n" +
+        "echo ''\n" +
+        "echo '[KNOX] DONE! Python + sob common tool ready.'\n" +
+        "echo 'Try: python --version'\n";
 
     private void setSettingsButtonView() {
         ImageButton settingsButton = findViewById(R.id.settings_button);

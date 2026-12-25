@@ -9,48 +9,62 @@
 
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/knox_hacker_header"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="8dp">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="&gt;_ KNOX'S TERMINAL"
-                android:textColor="@color/knox_neon"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="XENO TECHNOLOGY // HACKER MODE"
-                android:textColor="@color/knox_crimson_bright"
-                android:textSize="10sp" />
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@drawable/knox_hacker_header" android:gravity="center_vertical"
+        android:orientation="horizontal" android:paddingStart="10dp" android:paddingTop="6dp"
+        android:paddingEnd="10dp" android:paddingBottom="6dp">
+        <ImageView android:layout_width="34dp" android:layout_height="40dp"
+            android:contentDescription="Knox hacker logo" android:src="@drawable/knox_hacker_logo"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_marginStart="9dp" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:fontFamily="monospace" android:text="KNOX'S TERMINAL"
+                android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:fontFamily="monospace" android:text="XENO TECHNOLOGY · HUD MODE"
+                android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
         </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:fontFamily="monospace" android:text="● ONLINE"
+                android:textColor="@color/knox_green" android:textSize="11sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/hud_clock" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:fontFamily="monospace" android:text="--:--:--"
+                android:textColor="@color/knox_hud_text" android:textSize="10sp"/>
+        </LinearLayout>
+    </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:text="● ONLINE"
-            android:textColor="@color/knox_crimson_bright"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="6dp" android:layout_marginTop="5dp" android:orientation="horizontal">
+        <TextView android:id="@+id/hud_tab_session" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="3dp" android:layout_weight="1" android:background="@drawable/knox_hud_tab" android:fontFamily="monospace" android:gravity="center" android:paddingVertical="6dp" android:text="SESSION" android:textColor="@color/knox_hud_text" android:textSize="10sp"/>
+        <TextView android:id="@+id/hud_tab_files" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="3dp" android:layout_weight="1" android:background="@drawable/knox_hud_tab" android:fontFamily="monospace" android:gravity="center" android:paddingVertical="6dp" android:text="FILES" android:textColor="@color/knox_hud_text" android:textSize="10sp"/>
+        <TextView android:id="@+id/hud_tab_net" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="3dp" android:layout_weight="1" android:background="@drawable/knox_hud_tab" android:fontFamily="monospace" android:gravity="center" android:paddingVertical="6dp" android:text="NET" android:textColor="@color/knox_hud_text" android:textSize="10sp"/>
+        <TextView android:id="@+id/hud_tab_system" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:layout_weight="1" android:background="@drawable/knox_hud_tab" android:fontFamily="monospace" android:gravity="center" android:paddingVertical="6dp" android:text="SYSTEM" android:textColor="@color/knox_hud_text" android:textSize="10sp"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="138dp"
+        android:layout_marginHorizontal="6dp" android:layout_marginTop="5dp"
+        android:background="@drawable/knox_hacker_panel" android:gravity="center_vertical"
+        android:orientation="horizontal" android:padding="8dp">
+        <LinearLayout android:layout_width="76dp" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="BATTERY" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:id="@+id/hud_battery" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--%" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:fontFamily="monospace" android:text="RAM FREE" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:id="@+id/hud_ram" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--%" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="▸ shell&#10;▸ packages" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+        </LinearLayout>
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+            <View android:layout_width="118dp" android:layout_height="118dp" android:layout_gravity="center" android:background="@drawable/knox_hud_ring"/>
+            <ImageView android:layout_width="72dp" android:layout_height="84dp" android:layout_gravity="center" android:contentDescription="Knox hacker logo" android:src="@drawable/knox_hacker_logo"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|center_horizontal" android:fontFamily="monospace" android:text="◈ CORE SECURE" android:textColor="@color/knox_cyan" android:textSize="9sp"/>
+        </FrameLayout>
+        <LinearLayout android:layout_width="76dp" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="STORAGE" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:id="@+id/hud_storage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="-- GB" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:fontFamily="monospace" android:text="TOOLS" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:id="@+id/hud_tools" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="CHECK" android:textColor="@color/knox_green" android:textSize="13sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="● python&#10;● linux" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+        </LinearLayout>
     </LinearLayout>
 
     <RelativeLayout
@@ -105,7 +119,7 @@
                         android:layout_width="46dp"
                         android:layout_height="46dp"
                         android:contentDescription="@string/application_name"
-                        android:src="@mipmap/ic_launcher" />
+                        android:src="@drawable/knox_hacker_logo" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -119,8 +133,8 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:letterSpacing="0.04"
-                            android:text="[ KNOX'S TERMINAL ]"
-                            android:textColor="@color/knox_neon"
+                            android:text="KNOX'S TERMINAL"
+                            android:textColor="@color/knox_cyan"
                             android:textSize="16sp"
                             android:textStyle="bold" />
 
@@ -130,7 +144,7 @@
                             android:layout_marginTop="2dp"
                             android:letterSpacing="0.18"
                             android:text="XENO TECHNOLOGY"
-                            android:textColor="@color/knox_crimson_bright"
+                            android:textColor="@color/knox_cyan_dim"
                             android:textSize="10sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -149,7 +163,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="2dp"
                     android:layout_marginHorizontal="14dp"
-                    android:background="@color/knox_crimson" />
+                    android:background="@color/knox_cyan" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -163,8 +177,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
-                        android:text="[ SYSTEM ONLINE ]"
-                        android:textColor="@color/knox_neon"
+                        android:text="◈ SYSTEM ONLINE"
+                        android:textColor="@color/knox_cyan"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -173,11 +187,20 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:fontFamily="monospace"
-                        android:text="user@knox:~$ whoami&#10;knox // shell access&#10;net: scanning...&#10;cpu [██████----] ram [████---]"
-                        android:textColor="@color/knox_matrix"
+                        android:text="knox@xeno:~$ whoami&#10;hacker HUD · shell ready&#10;first open: auto Linux tools&#10;python · git · node · ssh"
+                        android:textColor="@color/knox_hud_text"
                         android:textSize="12sp" />
                 </LinearLayout>
 
+
+                <TextView
+                    android:id="@+id/knox_setup_button"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="14dp" android:layout_marginTop="10dp"
+                    android:background="@drawable/knox_hud_tab" android:fontFamily="monospace"
+                    android:gravity="center" android:paddingVertical="9dp"
+                    android:text="⬇ AUTO SETUP LINUX TOOLS"
+                    android:textColor="@color/knox_green" android:textSize="11sp" android:textStyle="bold"/>
 
                 <ListView
                     android:id="@+id/terminal_sessions_list"
@@ -219,15 +242,23 @@
             android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:background="@color/knox_black"
+            android:background="@color/knox_hud_bg"
             android:layout_alignParentBottom="true" />
 
     </RelativeLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@drawable/knox_hacker_header" android:orientation="horizontal"
+        android:paddingHorizontal="10dp" android:paddingVertical="4dp">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:text="◈ KNOX CORE" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="UTF-8 · ARM64 · " android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+        <TextView android:id="@+id/hud_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="READY" android:textColor="@color/knox_green" android:textSize="9sp" android:textStyle="bold"/>
+    </LinearLayout>
 
     <View
         android:id="@+id/activity_termux_bottom_space_view"
         android:layout_width="match_parent"
         android:layout_height="2dp"
-        android:background="@color/knox_crimson" />
+        android:background="@color/knox_cyan" />
 
 </com.termux.app.terminal.TermuxActivityRootView>

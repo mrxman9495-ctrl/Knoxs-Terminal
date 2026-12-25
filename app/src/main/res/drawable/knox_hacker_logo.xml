@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="82dp" android:height="96dp"
+    android:viewportWidth="100" android:viewportHeight="116">
+    <!-- Original hooded hacker logo for Knox's Terminal by XENO Technology -->
+
+    <path android:fillColor="#02141D" android:strokeColor="#7DF3FF" android:strokeWidth="3"
+        android:pathData="M50,4 L78,18 L84,58 L68,96 L50,112 L32,96 L16,58 L22,18 Z"/>
+    <path android:fillColor="#041E2B" android:strokeColor="#00E5FF" android:strokeWidth="2.5"
+        android:pathData="M50,12 C34,12 25,28 25,45 C25,66 36,82 50,88 C64,82 75,66 75,45 C75,28 66,12 50,12 Z"/>
+    <path android:fillColor="#000A10"
+        android:pathData="M31,48 C38,38 62,38 69,48 C66,66 59,76 50,79 C41,76 34,66 31,48 Z"/>
+    <path android:fillColor="#39FF9A" android:pathData="M36,54 L46,51 L44,58 L37,59 Z"/>
+    <path android:fillColor="#39FF9A" android:pathData="M64,54 L54,51 L56,58 L63,59 Z"/>
+    <path android:fillColor="#062B3A" android:strokeColor="#2EE6FF" android:strokeWidth="2"
+        android:pathData="M28,88 L50,78 L72,88 L66,104 L50,96 L34,104 Z"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M40,90 L47,94 L40,98 L40,95 L43,94 L40,93 Z M49,97 L60,97 L60,99.5 L49,99.5 Z"/>
+
+</vector>

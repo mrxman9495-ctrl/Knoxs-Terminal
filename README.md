@@ -2,8 +2,17 @@
 
 **Knox's Terminal by XENO Technology** — a fork of the open-source
 [Termux](https://github.com/termux/termux-app) Android terminal app with the
-Knox name, Knox K logo and a black/graphite + crimson UI (branded session
-drawer header, themed extra-keys toolbar and dialogs).
+Knox name, original hooded hacker logo and a cyan HUD dashboard UI (HUD
+header/panels with live battery/RAM/storage, branded session drawer,
+themed extra-keys toolbar and dialogs).
+
+- First open auto setup: after bootstrap, the first session automatically
+  installs Python and common Linux tools (git, curl, wget, nano, vim,
+  openssh, nodejs-lts, zip/unzip, tar, gzip, jq, htop, proot) via `pkg`,
+  with visible progress/log (`~/.knox-setup.log`). It runs once; the
+  `~/.knox-setup-done` marker is written only on success, so an
+  interrupted run retries on next launch. Drawer button
+  "AUTO SETUP LINUX TOOLS" re-runs it manually.
 
 - Upstream: `termux/termux-app`, forked with full history.
 - Licence: GPLv3 only, same as upstream — see `LICENSE.md`. All upstream
@@ -16,7 +25,7 @@ drawer header, themed extra-keys toolbar and dialogs).
   cannot be installed alongside the original Termux app signed with a
   different key; uninstall the original first, and only use plugins signed
   with the same key as this build.
-- Code only for now: no APK release is published from this fork yet.
+- Debug APKs are built by GitHub Actions (workflow_dispatch / push).
 
 ---
 
