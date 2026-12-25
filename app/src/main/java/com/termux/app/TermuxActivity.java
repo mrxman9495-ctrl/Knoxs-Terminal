@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
+import android.net.TrafficStats;
 import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Bundle;
@@ -196,6 +197,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     private ObjectAnimator mHudRingAnimator;
     private ObjectAnimator mHudLogoAnimator;
     private String mHudLogoState = "";
+    private long mHudPrevCpuIdle = -1, mHudPrevCpuTotal = -1;
 
 
     private static final int CONTEXT_MENU_SELECT_URL_ID = 0;
@@ -636,6 +638,26 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
                 setHudText(R.id.hud_ram, Math.round(memory.availMem * 100f / memory.totalMem) + "%");
             StatFs stat = new StatFs(getFilesDir().getAbsolutePath());
             setHudText(R.id.hud_storage, String.format(Locale.US, "%.1f GB", stat.getAvailableBytes() / 1073741824.0));
+            if (battery != null) {
+                int temp = battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1);
+                if (temp > 0) setHudText(R.id.hud_temp, Math.round(temp / 10f) + "°");
+            }
+            // CPU from /proc/stat delta
+            try {
+                String[] cpu = new String(java.nio.file.Files.readAllBytes(new java.io.File("/proc/stat").toPath()), StandardCharsets.UTF_8).split("\n")[0].trim().split("\\s+");
+                long idle = Long.parseLong(cpu[4]) + Long.parseLong(cpu[5]); long total = 0;
+                for (int i = 1; i < cpu.length; i++) total += Long.parseLong(cpu[i]);
+                if (mHudPrevCpuTotal > 0 && total > mHudPrevCpuTotal)
+                    setHudText(R.id.hud_cpu, Math.round(100f * (1f - (float)(idle - mHudPrevCpuIdle) / (total - mHudPrevCpuTotal))) + "%");
+                mHudPrevCpuIdle = idle; mHudPrevCpuTotal = total;
+            } catch (Exception ignored2) {}
+            long rx = TrafficStats.getTotalRxBytes(), tx = TrafficStats.getTotalTxBytes();
+            if (rx >= 0 && tx >= 0) {
+                setHudText(R.id.hud_down, String.format(Locale.US, "%.0f", rx / 1048576.0));
+                setHudText(R.id.hud_up, String.format(Locale.US, "%.0f", tx / 1048576.0));
+                setHudText(R.id.hud_traffic, String.format(Locale.US, "%.2f GB", (rx + tx) / 1073741824.0));
+            }
+            try { setHudText(R.id.hud_sessions, String.format(Locale.US, "%02d", Math.max(1, getTermuxService().getTermuxSessionsSize()))); } catch (Exception ignored3) {}
         } catch (Exception ignored) {
         }
         boolean toolsReady = new File(TermuxConstants.TERMUX_HOME_DIR_PATH, ".knox-setup-done").exists();
@@ -788,25 +810,29 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     private static final String KNOX_AUTO_SETUP_SCRIPT =
         "#!/data/data/com.termux/files/usr/bin/bash\n" +
         "exec > >(tee -a ~/.knox-setup.log) 2>&1\n" +
-        "echo ''\n" +
         "echo '========================================'\n" +
         "echo \"  KNOX'S TERMINAL - AUTO LINUX SETUP\"\n" +
         "echo '  Python + common tools installing...'\n" +
-        "echo '  Internet lagbe. Majhkhane bondho hole'\n" +
-        "echo '  next open-e abar auto try hobe.'\n" +
         "echo '========================================'\n" +
-        "if [ -f ~/.knox-setup-done ]; then echo '[KNOX] Tools already ready.'; python --version; exit 0; fi\n" +
-        "echo '[1/4] Package list update...'\n" +
-        "pkg update -y || { echo '[KNOX] Update failed. Internet check kore app abar open koro.'; exit 1; }\n" +
-        "echo '[2/4] Python + tools install... (kichu minute lagte pare)'\n" +
-        "pkg install -y python git curl wget nano vim openssh nodejs-lts zip unzip tar gzip jq htop proot || { echo '[KNOX] Install failed. App abar open korle retry hobe.'; exit 1; }\n" +
-        "echo '[3/4] Python pip setup...'\n" +
+        "if [ -f ~/.knox-setup-done ] && python --version >/dev/null 2>&1; then echo '[KNOX] Tools already ready.'; python --version; exit 0; fi\n" +
+        "rm -f ~/.knox-setup-done\n" +
+        "export DEBIAN_FRONTEND=noninteractive\n" +
+        "echo '[1/5] Fixing package mirror (packages.termux.dev)...'\n" +
+        "mkdir -p $PREFIX/etc/apt/sources.list.d $PREFIX/etc/apt/preferences.d\n" +
+        "printf 'deb https://packages.termux.dev/apt/termux-main stable main\\n' > $PREFIX/etc/apt/sources.list\n" +
+        "rm -f $PREFIX/etc/apt/sources.list.d/termux-mirrors.list\n" +
+        "cat $PREFIX/etc/apt/sources.list\n" +
+        "echo '[2/5] Package list update (retry 3x)...'\n" +
+        "ok=0; for i in 1 2 3; do echo \"  try $i/3...\"; if apt-get update -o Acquire::Retries=3; then ok=1; break; fi; sleep 3; done\n" +
+        "if [ $ok -ne 1 ]; then echo '[KNOX] Update failed: internet/DNS check kore app abar open koro. Mirror already fixed, retry auto hobe.'; exit 1; fi\n" +
+        "echo '[3/5] Python + tools install... (kichu minute lagte pare)'\n" +
+        "apt-get install -y python git curl wget nano vim openssh nodejs-lts zip unzip tar gzip jq htop proot || apt-get install -y -f || { echo '[KNOX] Install failed. App abar open korle retry hobe.'; exit 1; }\n" +
+        "echo '[4/5] Python pip setup...'\n" +
         "python -m ensurepip --upgrade || true\n" +
         "python -m pip install --upgrade pip setuptools wheel || echo '[KNOX] pip upgrade skip (core tools ok)'\n" +
-        "echo '[4/4] Verify...'\n" +
-        "python --version && git --version && node --version || { echo '[KNOX] Verify failed, retry hobe.'; exit 1; }\n" +
+        "echo '[5/5] Verify...'\n" +
+        "python --version && git --version && node --version || { echo '[KNOX] Verify failed, marker bosbe na, retry hobe.'; exit 1; }\n" +
         "touch ~/.knox-setup-done\n" +
-        "echo ''\n" +
         "echo '[KNOX] DONE! Python + sob common tool ready.'\n" +
         "echo 'Try: python --version'\n";
 

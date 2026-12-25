@@ -42,30 +42,56 @@
         <TextView android:id="@+id/hud_tab_system" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:layout_weight="1" android:background="@drawable/knox_hud_tab" android:fontFamily="monospace" android:gravity="center" android:paddingVertical="6dp" android:text="SYSTEM" android:textColor="@color/knox_hud_text" android:textSize="10sp"/>
     </LinearLayout>
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="138dp"
+    <LinearLayout android:layout_width="match_parent" android:layout_height="150dp"
         android:layout_marginHorizontal="6dp" android:layout_marginTop="5dp"
         android:background="@drawable/knox_hacker_panel" android:gravity="center_vertical"
         android:orientation="horizontal" android:padding="8dp">
-        <LinearLayout android:layout_width="76dp" android:layout_height="wrap_content" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="BATTERY" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
-            <TextView android:id="@+id/hud_battery" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--%" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:fontFamily="monospace" android:text="RAM FREE" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+        <LinearLayout android:layout_width="64dp" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="CPU" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:id="@+id/hud_cpu" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--%" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="RAM" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
             <TextView android:id="@+id/hud_ram" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--%" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="▸ shell&#10;▸ packages" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="TEMP" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:id="@+id/hud_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--°" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="monospace" android:text="▸ shell&#10;▸ root check&#10;▸ packages&#10;▸ storage" android:textColor="@color/knox_cyan_dim" android:textSize="8sp"/>
         </LinearLayout>
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
-            <View android:id="@+id/hud_ring" android:layout_width="118dp" android:layout_height="118dp" android:layout_gravity="center" android:background="@drawable/knox_hud_ring"/>
-            <ImageView android:id="@+id/hud_logo" android:layout_width="72dp" android:layout_height="84dp" android:layout_gravity="center" android:contentDescription="Knox live hacker logo" android:src="@drawable/knox_hacker_logo"/>
-            <TextView android:id="@+id/hud_core_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|center_horizontal" android:fontFamily="monospace" android:text="◈ HACKER CORE" android:textColor="@color/knox_cyan" android:textSize="9sp" android:textStyle="bold"/>
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/knox_hud_map">
+            <View android:id="@+id/hud_ring" android:layout_width="122dp" android:layout_height="122dp" android:layout_gravity="center" android:background="@drawable/knox_hud_ring"/>
+            <ImageView android:layout_width="82dp" android:layout_height="94dp" android:layout_gravity="center" android:contentDescription="shield" android:src="@drawable/knox_hud_shield"/>
+            <ImageView android:id="@+id/hud_logo" android:layout_width="58dp" android:layout_height="68dp" android:layout_gravity="center" android:contentDescription="Knox live hacker logo" android:src="@drawable/knox_hacker_logo"/>
+            <TextView android:id="@+id/hud_core_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|center_horizontal" android:fontFamily="monospace" android:text="◈ CORE SECURE" android:textColor="@color/knox_cyan" android:textSize="9sp" android:textStyle="bold"/>
         </FrameLayout>
-        <LinearLayout android:layout_width="76dp" android:layout_height="wrap_content" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="STORAGE" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
-            <TextView android:id="@+id/hud_storage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="-- GB" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:fontFamily="monospace" android:text="TOOLS" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
-            <TextView android:id="@+id/hud_tools" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="CHECK" android:textColor="@color/knox_green" android:textSize="13sp" android:textStyle="bold"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="● python&#10;● linux" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+        <LinearLayout android:layout_width="64dp" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="PING" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:id="@+id/hud_ping" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--ms" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="DOWN" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:id="@+id/hud_down" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="monospace" android:text="UP" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:id="@+id/hud_up" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="monospace" android:text="● node A&#10;● node B&#10;○ node C&#10;● node D" android:textColor="@color/knox_cyan_dim" android:textSize="8sp"/>
         </LinearLayout>
     </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginHorizontal="6dp" android:layout_marginTop="5dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="3dp" android:layout_weight="1" android:background="@drawable/knox_hacker_panel" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="TRAFFIC" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:id="@+id/hud_traffic" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="-- GB" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="▂▄▅▇▅▇" android:textColor="@color/knox_cyan" android:textSize="11sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="3dp" android:layout_weight="1" android:background="@drawable/knox_hacker_panel" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="SESSIONS" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:id="@+id/hud_sessions" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="01" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="▅▂▄▅▂▄" android:textColor="@color/knox_cyan" android:textSize="11sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:layout_weight="1" android:background="@drawable/knox_hacker_panel" android:gravity="center" android:orientation="vertical" android:paddingVertical="6dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="BATTERY" android:textColor="@color/knox_cyan_dim" android:textSize="9sp"/>
+            <TextView android:id="@+id/hud_battery" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="--%" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="▂▄▅▂▇▅" android:textColor="@color/knox_cyan" android:textSize="11sp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/hud_tools" android:layout_width="1dp" android:layout_height="1dp" android:text=""/>
+    <TextView android:id="@+id/hud_storage" android:layout_width="1dp" android:layout_height="1dp" android:text=""/>
 
     <RelativeLayout
         android:id="@+id/activity_termux_root_relative_layout"

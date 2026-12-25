@@ -9,14 +9,14 @@
     <color name="knox_red_dark">#4A000E</color>
     <color name="knox_text">#F5F5F7</color>
     <color name="knox_muted">#9A9AA5</color>
-    <color name="knox_neon">#00FF82</color>
-    <color name="knox_neon_dim">#00B35C</color>
-    <color name="knox_matrix">#9FE8BB</color>
+    <color name="knox_neon">#EAF6FF</color>
+    <color name="knox_neon_dim">#8FCBEE</color>
+    <color name="knox_matrix">#EAF6FF</color>
     <color name="knox_cyan">#2EE6FF</color>
     <color name="knox_cyan_dim">#5FD8EA</color>
     <color name="knox_hud_bg">#02131C</color>
     <color name="knox_hud_panel">#04202D</color>
     <color name="knox_hud_border">#14586B</color>
     <color name="knox_hud_text">#BFFCFF</color>
-    <color name="knox_green">#39FF9A</color>
+    <color name="knox_green">#BFE9FF</color>
 </resources>

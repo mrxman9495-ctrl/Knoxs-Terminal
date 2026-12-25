@@ -44,7 +44,7 @@
 
         <!-- Extra keys colors. -->
         <item name="extraKeysButtonTextColor">@color/knox_neon</item>
-        <item name="extraKeysButtonActiveTextColor">@color/knox_crimson_bright</item>
+        <item name="extraKeysButtonActiveTextColor">@color/knox_cyan</item>
         <item name="extraKeysButtonBackgroundColor">@color/knox_black</item>
         <item name="extraKeysButtonActiveBackgroundColor">@color/knox_red_dark</item>
     </style>
