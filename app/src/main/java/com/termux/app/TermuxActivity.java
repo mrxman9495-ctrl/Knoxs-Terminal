@@ -27,6 +27,10 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
+import android.view.animation.LinearInterpolator;
 import android.widget.ListView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -189,6 +193,9 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     private final Handler mHudHandler = new Handler(Looper.getMainLooper());
     private Runnable mHudRunnable;
     private static boolean sKnoxAutoSetupSent;
+    private ObjectAnimator mHudRingAnimator;
+    private ObjectAnimator mHudLogoAnimator;
+    private String mHudLogoState = "";
 
 
     private static final int CONTEXT_MENU_SELECT_URL_ID = 0;
@@ -603,7 +610,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         mHudRunnable = new Runnable() {
             @Override public void run() {
                 updateKnoxHud();
-                mHudHandler.postDelayed(this, 2000);
+                mHudHandler.postDelayed(this, 700);
             }
         };
         mHudHandler.post(mHudRunnable);
@@ -634,6 +641,120 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         boolean toolsReady = new File(TermuxConstants.TERMUX_HOME_DIR_PATH, ".knox-setup-done").exists();
         setHudText(R.id.hud_tools, toolsReady ? "READY" : "SETUP");
         setHudText(R.id.hud_status, toolsReady ? "READY" : "AUTO SETUP");
+        updateKnoxLiveLogo();
+    }
+
+
+    /** Live centre logo: follows the foreground tool in the current session.
+     *  Idle = animated hacker logo; python/git/node/kali-linux/vim/nano/ssh/etc
+     *  each get their own hacker-style mark, ring spins faster while code runs. */
+    private void updateKnoxLiveLogo() {
+        String cmd = detectForegroundCommand();
+        String state; int drawable; String label;
+        String c = cmd.toLowerCase(Locale.US);
+        if (c.contains("kali") || c.contains("proot") || c.contains("nethunter")) { state="kali"; drawable=R.drawable.knox_logo_kali; label="◈ KALI LINUX"; }
+        else if (c.contains("python") || c.contains("pip")) { state="python"; drawable=R.drawable.knox_logo_python; label="◈ PYTHON RUNNING"; }
+        else if (c.contains("node") || c.contains("npm") || c.contains("yarn")) { state="node"; drawable=R.drawable.knox_logo_node; label="◈ NODE RUNNING"; }
+        else if (c.contains("git")) { state="git"; drawable=R.drawable.knox_logo_git; label="◈ GIT RUNNING"; }
+        else if (c.contains("vim") || c.contains("nvim") || c.contains("nano") || c.contains("emacs")) { state="editor"; drawable=R.drawable.knox_logo_editor; label="◈ EDITOR OPEN"; }
+        else if (c.contains("ssh") || c.contains("scp") || c.contains("sftp")) { state="ssh"; drawable=R.drawable.knox_logo_ssh; label="◈ SSH LINK"; }
+        else if (c.contains("curl") || c.contains("wget") || c.contains("ping") || c.contains("nmap")) { state="net"; drawable=R.drawable.knox_logo_net; label="◈ NET SCAN"; }
+        else if (c.contains("pkg") || c.contains("apt") || c.contains("dpkg")) { state="pkg"; drawable=R.drawable.knox_logo_pkg; label="◈ INSTALLING"; }
+        else if (c.contains("htop") || c.contains("top") || c.contains("linux") || c.contains("ubuntu") || c.contains("debian") || c.contains("alpine")) { state="linux"; drawable=R.drawable.knox_logo_linux; label="◈ LINUX LIVE"; }
+        else if (!cmd.isEmpty()) { state="running"; drawable=R.drawable.knox_hacker_logo; label="◈ CODE RUNNING"; }
+        else { state="idle"; drawable=R.drawable.knox_hacker_logo; label="◈ HACKER CORE"; }
+
+        boolean running = !"idle".equals(state);
+        if (!state.equals(mHudLogoState)) {
+            mHudLogoState = state;
+            ImageView logo = findViewById(R.id.hud_logo);
+            if (logo != null) {
+                logo.setImageResource(drawable);
+                logo.animate().scaleX(1.18f).scaleY(1.18f).setDuration(160)
+                    .withEndAction(() -> logo.animate().scaleX(1f).scaleY(1f).setDuration(220).start()).start();
+            }
+            setHudText(R.id.hud_core_label, label);
+            startHudAnimation(running);
+        }
+    }
+
+    private void startHudAnimation(boolean running) {
+        View ring = findViewById(R.id.hud_ring);
+        ImageView logo = findViewById(R.id.hud_logo);
+        if (mHudRingAnimator != null) mHudRingAnimator.cancel();
+        if (mHudLogoAnimator != null) mHudLogoAnimator.cancel();
+        if (ring != null) {
+            mHudRingAnimator = ObjectAnimator.ofFloat(ring, "rotation", ring.getRotation(), ring.getRotation() + 360f);
+            mHudRingAnimator.setDuration(running ? 1400 : 9000);
+            mHudRingAnimator.setInterpolator(new LinearInterpolator());
+            mHudRingAnimator.setRepeatCount(ValueAnimator.INFINITE);
+            mHudRingAnimator.start();
+        }
+        if (logo != null) {
+            mHudLogoAnimator = ObjectAnimator.ofFloat(logo, "alpha", 1f, running ? 0.55f : 0.85f, 1f);
+            mHudLogoAnimator.setDuration(running ? 650 : 2400);
+            mHudLogoAnimator.setRepeatCount(ValueAnimator.INFINITE);
+            mHudLogoAnimator.start();
+        }
+    }
+
+    /** Deepest descendant process of the current shell, via /proc (same-UID children). */
+    private String detectForegroundCommand() {
+        try {
+            TerminalSession session = getCurrentSession();
+            if (session == null || session.getPid() < 1) return "";
+            int shellPid = session.getPid();
+            java.util.Map<Integer,Integer> parent = new java.util.HashMap<>();
+            java.util.Map<Integer,String> cmds = new java.util.HashMap<>();
+            File[] procs = new File("/proc").listFiles();
+            if (procs == null) return titleFallback(session);
+            for (File p : procs) {
+                String name = p.getName();
+                if (!name.matches("\\d+")) continue;
+                try {
+                    String stat = new String(java.nio.file.Files.readAllBytes(new File(p, "stat").toPath()), StandardCharsets.UTF_8);
+                    int close = stat.lastIndexOf(')');
+                    String[] parts = stat.substring(close + 2).split(" ");
+                    int ppid = Integer.parseInt(parts[1]);
+                    int pid = Integer.parseInt(name);
+                    parent.put(pid, ppid);
+                    byte[] raw = java.nio.file.Files.readAllBytes(new File(p, "cmdline").toPath());
+                    cmds.put(pid, new String(raw, StandardCharsets.UTF_8).replace('\0', ' ').trim());
+                } catch (Exception ignored) {}
+            }
+            String best = ""; int bestDepth = -1;
+            for (java.util.Map.Entry<Integer,String> e : cmds.entrySet()) {
+                int pid = e.getKey(); if (pid == shellPid) continue;
+                int depth = 0; int cur = pid; boolean descendant = false;
+                while (parent.containsKey(cur) && depth < 12) {
+                    cur = parent.get(cur); depth++;
+                    if (cur == shellPid) { descendant = true; break; }
+                }
+                if (descendant && depth > bestDepth && !e.getValue().isEmpty()) { bestDepth = depth; best = e.getValue(); }
+            }
+            if (!best.isEmpty()) {
+                String b = best.toLowerCase(Locale.US);
+                // shell script wrappers: look at script name, not just bash
+                if ((b.contains("bash") || b.contains("/sh")) && !b.contains("knox-auto-setup")) {
+                    // a running script still counts as code running
+                    return best;
+                }
+                if (b.contains("knox-auto-setup")) return "pkg install";
+                return best;
+            }
+            return titleFallback(session);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private String titleFallback(TerminalSession session) {
+        String title = session.getTitle();
+        if (title == null) return "";
+        String t = title.toLowerCase(Locale.US);
+        for (String tool : new String[]{"kali","python","node","git","vim","nano","ssh","curl","htop","linux"})
+            if (t.contains(tool)) return tool;
+        return "";
     }
 
     private void sendToCurrentSession(String text) {

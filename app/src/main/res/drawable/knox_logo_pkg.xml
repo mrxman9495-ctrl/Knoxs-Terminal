@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="82dp" android:height="96dp" android:viewportWidth="100" android:viewportHeight="116">
+    <!-- Original hacker-style pkg mark for Knox's Terminal by XENO Technology -->
+    <path android:fillColor="#02141D" android:strokeColor="#B388FF" android:strokeWidth="3"
+        android:pathData="M50,4 L78,18 L84,58 L68,96 L50,112 L32,96 L16,58 L22,18 Z"/>
+
+    <path android:fillColor="#041E2B" android:strokeColor="#B388FF" android:strokeWidth="3" android:pathData="M50,16 L80,32 L80,72 L50,96 L20,72 L20,32 Z M20,32 L50,48 L80,32 M50,48 L50,96"/>
+    <path android:strokeColor="#39FF9A" android:strokeWidth="4" android:pathData="M50,58 L50,78 M40,68 L50,80 L60,68"/>
+
+</vector>

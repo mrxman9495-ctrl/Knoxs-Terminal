@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="82dp" android:height="96dp" android:viewportWidth="100" android:viewportHeight="116">
+    <!-- Original hacker-style ssh mark for Knox's Terminal by XENO Technology -->
+    <path android:fillColor="#02141D" android:strokeColor="#FFD166" android:strokeWidth="3"
+        android:pathData="M50,4 L78,18 L84,58 L68,96 L50,112 L32,96 L16,58 L22,18 Z"/>
+
+    <path android:fillColor="#041E2B" android:strokeColor="#FFD166" android:strokeWidth="3" android:pathData="M30,52 L70,52 L70,92 L30,92 Z M38,52 L38,38 C38,24 62,24 62,38 L62,52"/>
+    <path android:fillColor="#FFD166" android:pathData="M50,64 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 M47,68 L53,68 L55,84 L45,84 Z"/>
+
+</vector>
